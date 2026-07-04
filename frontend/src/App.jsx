@@ -34,7 +34,8 @@ import {
   ChevronLeft,
   Target,
   Key,
-  RefreshCw
+  RefreshCw,
+  Menu
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -338,6 +339,8 @@ function App() {
     localStorage.setItem(`tx_data_${currentUser}`, JSON.stringify(fresh));
     return fresh;
   });
+
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   const [trainingData, setTrainingData] = useState(() => {
     const localTrain = localStorage.getItem('training_data');
@@ -2510,8 +2513,11 @@ During this fiscal month, your total outflows stood under solid control. Net sav
 
   return (
     <div className="app-container">
+      {/* Sidebar Backdrop Overlay on Mobile */}
+      <div className={`sidebar-backdrop ${mobileSidebarOpen ? 'visible' : ''}`} onClick={() => setMobileSidebarOpen(false)}></div>
+
       {/* Sidebar Navigation */}
-      <aside className="sidebar">
+      <aside className={`sidebar ${mobileSidebarOpen ? 'open' : ''}`}>
         <div className="sidebar-logo">
           <img src="/images/logo.png" alt="AI FinInsight Logo" className="logo-image" style={{width: '28px', height: '28px', objectFit: 'contain', filter: 'drop-shadow(0 0 10px hsla(217, 91%, 60%, 0.4))'}} />
           <span className="gradient-text" style={{fontWeight: '800'}}>AI FinInsight</span>
@@ -2542,43 +2548,43 @@ During this fiscal month, your total outflows stood under solid control. Net sav
         {/* Dynamic Navigation Options */}
         <nav className="navigation-menu">
           <p className="section-label" style={{marginTop: '12px'}}>Core Features</p>
-          <button className={`nav-item ${menuSelection === 'Dashboard' ? 'active' : ''}`} onClick={() => setMenuSelection('Dashboard')}>
+          <button className={`nav-item ${menuSelection === 'Dashboard' ? 'active' : ''}`} onClick={() => { setMenuSelection('Dashboard'); setMobileSidebarOpen(false); }}>
             <LayoutDashboard size={16} /> Dashboard
           </button>
-          <button className={`nav-item ${menuSelection === 'Accounts' ? 'active' : ''}`} onClick={() => setMenuSelection('Accounts')}>
+          <button className={`nav-item ${menuSelection === 'Accounts' ? 'active' : ''}`} onClick={() => { setMenuSelection('Accounts'); setMobileSidebarOpen(false); }}>
             <Wallet size={16} /> Wallets &amp; Cards
           </button>
-          <button className={`nav-item ${menuSelection === 'Budget' ? 'active' : ''}`} onClick={() => setMenuSelection('Budget')}>
+          <button className={`nav-item ${menuSelection === 'Budget' ? 'active' : ''}`} onClick={() => { setMenuSelection('Budget'); setMobileSidebarOpen(false); }}>
             <Sliders size={16} /> Budget &amp; Goals
           </button>
 
           <p className="section-label" style={{marginTop: '20px'}}>AI Tools</p>
-          <button className={`nav-item ${menuSelection === 'Scanner' ? 'active' : ''}`} onClick={() => setMenuSelection('Scanner')}>
+          <button className={`nav-item ${menuSelection === 'Scanner' ? 'active' : ''}`} onClick={() => { setMenuSelection('Scanner'); setMobileSidebarOpen(false); }}>
             <ScanLine size={16} /> Receipt OCR
           </button>
-          <button className={`nav-item ${menuSelection === 'Insights' ? 'active' : ''}`} onClick={() => setMenuSelection('Insights')}>
+          <button className={`nav-item ${menuSelection === 'Insights' ? 'active' : ''}`} onClick={() => { setMenuSelection('Insights'); setMobileSidebarOpen(false); }}>
             <Sparkles size={16} /> Wealth Insights
           </button>
-          <button className={`nav-item ${menuSelection === 'Categorizer' ? 'active' : ''}`} onClick={() => setMenuSelection('Categorizer')}>
+          <button className={`nav-item ${menuSelection === 'Categorizer' ? 'active' : ''}`} onClick={() => { setMenuSelection('Categorizer'); setMobileSidebarOpen(false); }}>
             <Tags size={16} /> AI Categorizer
           </button>
-          <button className={`nav-item ${menuSelection === 'Chatbot' ? 'active' : ''}`} onClick={() => setMenuSelection('Chatbot')}>
+          <button className={`nav-item ${menuSelection === 'Chatbot' ? 'active' : ''}`} onClick={() => { setMenuSelection('Chatbot'); setMobileSidebarOpen(false); }}>
             <MessageSquare size={16} /> FinBot Chat
           </button>
-          <button className={`nav-item ${menuSelection === 'Anomalies' ? 'active' : ''}`} onClick={() => setMenuSelection('Anomalies')}>
+          <button className={`nav-item ${menuSelection === 'Anomalies' ? 'active' : ''}`} onClick={() => { setMenuSelection('Anomalies'); setMobileSidebarOpen(false); }}>
             <AlertTriangle size={16} /> Outliers (ML)
           </button>
-          <button className={`nav-item ${menuSelection === 'Afford' ? 'active' : ''}`} onClick={() => setMenuSelection('Afford')}>
+          <button className={`nav-item ${menuSelection === 'Afford' ? 'active' : ''}`} onClick={() => { setMenuSelection('Afford'); setMobileSidebarOpen(false); }}>
             <HelpCircle size={16} /> Can I Afford This?
           </button>
         </nav>
 
         {/* Sidebar Footer */}
         <div className="sidebar-footer">
-          <button className="nav-item" onClick={() => setMenuSelection('Profile')} style={{width: '100%', border: 'none', background: 'transparent'}}>
+          <button className="nav-item" onClick={() => { setMenuSelection('Profile'); setMobileSidebarOpen(false); }} style={{width: '100%', border: 'none', background: 'transparent'}}>
             <User size={16} /> Settings
           </button>
-          <button className="btn-secondary" onClick={handleLogout}>
+          <button className="btn-secondary" onClick={() => { handleLogout(); setMobileSidebarOpen(false); }}>
             <LogOut size={16} /> Terminate Session
           </button>
         </div>
@@ -2586,6 +2592,18 @@ During this fiscal month, your total outflows stood under solid control. Net sav
 
       {/* Main Content Pane */}
       <main className="main-content">
+        {/* Mobile Header Bar */}
+        <header className="mobile-header">
+          <button className="mobile-menu-btn" onClick={() => setMobileSidebarOpen(true)}>
+            <Menu size={20} />
+          </button>
+          <div className="mobile-logo" style={{display: 'flex', alignItems: 'center', gap: '8px'}}>
+            <img src="/images/logo.png" alt="Logo" style={{width: '24px', height: '24px', objectFit: 'contain'}} />
+            <span className="gradient-text" style={{fontWeight: '800', fontSize: '16px'}}>AI FinInsight</span>
+          </div>
+          <div style={{width: '32px'}}></div>
+        </header>
+
         {menuSelection === 'Dashboard' && <DashboardView />}
         {menuSelection === 'Accounts' && <AccountsView />}
         {menuSelection === 'Budget' && <BudgetGoalsView />}
