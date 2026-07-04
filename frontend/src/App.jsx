@@ -24,13 +24,17 @@ import {
   TrendingDown,
   Send,
   Eye,
+  EyeOff,
   HelpCircle,
   Activity,
   FileText,
   PieChart as PieIcon,
   Search,
   Filter,
-  ChevronLeft
+  ChevronLeft,
+  Target,
+  Key,
+  RefreshCw
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -330,9 +334,9 @@ function App() {
   const [transactions, setTransactions] = useState(() => {
     const localTx = localStorage.getItem(`tx_data_${currentUser}`);
     if (localTx) return JSON.parse(localTx);
-    const dummy = generateDummyData();
-    localStorage.setItem(`tx_data_${currentUser}`, JSON.stringify(dummy));
-    return dummy;
+    const fresh = (currentUser === 'admin') ? generateDummyData() : [];
+    localStorage.setItem(`tx_data_${currentUser}`, JSON.stringify(fresh));
+    return fresh;
   });
 
   const [trainingData, setTrainingData] = useState(() => {
@@ -345,9 +349,6 @@ function App() {
   // --- NAVIGATION STATE ---
   const [menuSelection, setMenuSelection] = useState('Dashboard');
   const [selectedAccount, setSelectedAccount] = useState('All Accounts');
-  const [theme, setTheme] = useState(() => {
-    return localStorage.getItem('theme') || 'dark';
-  });
 
   // --- INTERACTIVE / MODAL STATES ---
   const [toast, setToast] = useState(null);
@@ -360,6 +361,8 @@ function App() {
   const [loginPass, setLoginPass] = useState('');
   const [signupUser, setSignupUser] = useState('');
   const [signupPass, setSignupPass] = useState('');
+  const [showLoginPass, setShowLoginPass] = useState(false);
+  const [showSignupPass, setShowSignupPass] = useState(false);
 
   // Save states to localstorage on changes
   useEffect(() => {
@@ -379,15 +382,7 @@ function App() {
     localStorage.setItem('training_data', JSON.stringify(trainingData));
   }, [trainingData]);
 
-  useEffect(() => {
-    localStorage.setItem('theme', theme);
-    const body = document.body;
-    if (theme === 'light') {
-      body.classList.add('light-theme');
-    } else {
-      body.classList.remove('light-theme');
-    }
-  }, [theme]);
+
 
   // Toast auto-dismissal
   useEffect(() => {
@@ -454,14 +449,14 @@ function App() {
     if (user && user.password === loginPass) {
       setCurrentUser(loginUser);
       setLoggedIn(true);
-      showToast(`Welcome back, ${loginUser}! 👋`);
+      showToast(`Welcome back, ${loginUser}!`);
       
       // Load user transactions or generate
       const localTx = localStorage.getItem(`tx_data_${loginUser}`);
       if (localTx) {
         setTransactions(JSON.parse(localTx));
       } else {
-        const fresh = generateDummyData();
+        const fresh = (loginUser === 'admin') ? generateDummyData() : [];
         setTransactions(fresh);
         localStorage.setItem(`tx_data_${loginUser}`, JSON.stringify(fresh));
       }
@@ -742,9 +737,6 @@ function App() {
             <h1 className="page-title">Good Day, <span className="gradient-text">{currentUserData.name || currentUser}</span></h1>
             <p className="page-subtitle">Unified Analysis for: <b>{selectedAccount}</b> | Period: {periodLabel}</p>
           </div>
-          <button className="theme-toggle-btn" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
-            {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
-          </button>
         </div>
 
         {/* KPIs */}
@@ -803,7 +795,15 @@ function App() {
                 Utilized: <span style={{color: budgetPercent > 90 ? 'var(--accent-danger)' : 'var(--accent-success)'}}>{Math.round(budgetPercent)}%</span> of ₹{monthlyLimit.toLocaleString('en-IN')}
               </p>
               <p style={{fontSize: '12px', color: 'var(--text-secondary)'}}>
-                {budgetPercent > 100 ? "🚨 You've overshot your threshold budget!" : "✅ Safe spending rate for the active period."}
+                {budgetPercent > 100 ? (
+                  <span style={{display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--accent-danger)'}}>
+                    <AlertTriangle size={14} /> You've overshot your threshold budget!
+                  </span>
+                ) : (
+                  <span style={{display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--accent-success)'}}>
+                    <Check size={14} /> Safe spending rate for the active period.
+                  </span>
+                )}
               </p>
             </div>
             <div style={{textAlign: 'right'}}>
@@ -922,7 +922,9 @@ function App() {
         <div className="glass-panel log-card">
           <div className="log-actions">
             <div>
-              <h3 style={{fontSize: '18px', fontWeight: '700'}}>📜 Transaction Log Editor</h3>
+              <h3 style={{fontSize: '18px', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '8px'}}>
+                <FileText size={20} className="gradient-text" /> Transaction Log Editor
+              </h3>
               <p style={{fontSize: '12px', color: 'var(--text-secondary)'}}>Live editable row columns database ledger.</p>
             </div>
             
@@ -957,7 +959,9 @@ function App() {
           {/* Add transaction inline form */}
           {showAddForm && (
             <form className="glass-panel" onSubmit={handleSaveNewTx} style={{padding: '20px', marginBottom: '20px', background: 'rgba(255, 255, 255, 0.02)'}}>
-              <h4 style={{marginBottom: '16px', fontSize: '14px', fontWeight: '600'}}>➕ Record New Transaction Row</h4>
+              <h4 style={{marginBottom: '16px', fontSize: '14px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '8px'}}>
+                <Plus size={16} /> Record New Transaction Row
+              </h4>
               <div className="form-row">
                 <div className="form-group">
                   <label className="form-label">Date</label>
@@ -1141,7 +1145,9 @@ function App() {
 
     return (
       <div className="accounts-view animate-fade">
-        <h1 className="page-title">Wallet &amp; Card Management 💳</h1>
+        <h1 className="page-title" style={{display: 'flex', alignItems: 'center', gap: '12px'}}>
+          Wallet &amp; Card Management <Wallet size={32} className="gradient-text" />
+        </h1>
         <p className="page-subtitle" style={{marginBottom: '32px'}}>Check balances and deploy additional ledger sub-accounts.</p>
 
         <div className="kpi-grid" style={{marginBottom: '40px'}}>
@@ -1170,7 +1176,9 @@ function App() {
         </div>
 
         <div className="glass-panel input-card" style={{maxWidth: '560px'}}>
-          <h3 style={{fontSize: '18px', fontWeight: '700', marginBottom: '16px'}}>➕ Issue New Wallet / Account Card</h3>
+          <h3 style={{fontSize: '18px', fontWeight: '700', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px'}}>
+            <Plus size={18} /> Issue New Wallet / Account Card
+          </h3>
           <form onSubmit={handleCreateAccount}>
             <div className="form-group">
               <label className="form-label">Wallet Name</label>
@@ -1257,12 +1265,16 @@ function App() {
 
     return (
       <div className="budget-goals-view animate-fade">
-        <h1 className="page-title">Threshold Limits &amp; Recurring Costs 🎯</h1>
+        <h1 className="page-title" style={{display: 'flex', alignItems: 'center', gap: '12px'}}>
+          Threshold Limits &amp; Recurring Costs <Target size={32} className="gradient-text" />
+        </h1>
         <p className="page-subtitle" style={{marginBottom: '32px'}}>Control monthly constraints and lock permanent subscription cards.</p>
 
         <div className="split-grid">
           <div className="glass-panel input-card">
-            <h3 style={{fontSize: '18px', fontWeight: '700', marginBottom: '20px'}}>💰 Threshold Cap Limits</h3>
+            <h3 style={{fontSize: '18px', fontWeight: '700', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px'}}>
+              <Wallet size={20} className="gradient-text" /> Threshold Cap Limits
+            </h3>
             <form onSubmit={handleUpdateBudget}>
               <div className="form-group">
                 <label className="form-label">Global Monthly Budget Limit (₹)</label>
@@ -1277,11 +1289,15 @@ function App() {
           </div>
 
           <div className="glass-panel input-card">
-            <h3 style={{fontSize: '18px', fontWeight: '700', marginBottom: '16px'}}>🔄 Permanent Fixed Subscriptions</h3>
+            <h3 style={{fontSize: '18px', fontWeight: '700', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px'}}>
+              <RefreshCw size={20} className="gradient-text" /> Permanent Fixed Subscriptions
+            </h3>
             <p style={{fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '20px'}}>Keep fixed utilities mapped to forecast overall net margins.</p>
 
             <form onSubmit={handleAddRecurring} style={{marginBottom: '28px', padding: '16px', background: 'rgba(255, 255, 255, 0.02)', borderRadius: '8px', border: '1px solid var(--border-color)'}}>
-              <h4 style={{fontSize: '13px', fontWeight: '600', marginBottom: '12px'}}>➕ Add Fixed Cost Card</h4>
+              <h4 style={{fontSize: '13px', fontWeight: '600', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '6px'}}>
+                <Plus size={14} /> Add Fixed Cost Card
+              </h4>
               <div className="form-row">
                 <input type="text" className="form-input" placeholder="Netflix, Rent..." value={recName} onChange={e => setRecName(e.target.value)} />
                 <input type="number" className="form-input" placeholder="₹ Amount" value={recAmt} onChange={e => setRecAmt(e.target.value)} />
@@ -1408,12 +1424,16 @@ function App() {
 
     return (
       <div className="receipt-scanner animate-fade">
-        <h1 className="page-title">AI Receipt OCR Scanner 📸</h1>
+        <h1 className="page-title" style={{display: 'flex', alignItems: 'center', gap: '12px'}}>
+          AI Receipt OCR Scanner <ScanLine size={32} className="gradient-text" />
+        </h1>
         <p className="page-subtitle" style={{marginBottom: '32px'}}>Instantly extract merchant, values, and category items using Gemini vision engines.</p>
 
         <div className="split-grid">
           <div className="glass-panel input-card">
-            <h3 style={{fontSize: '18px', fontWeight: '700', marginBottom: '20px'}}>📁 Upload Bill Receipt</h3>
+            <h3 style={{fontSize: '18px', fontWeight: '700', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px'}}>
+              <Upload size={20} className="gradient-text" /> Upload Bill Receipt
+            </h3>
             
             <div style={{
               border: '2px dashed var(--border-color)',
@@ -1442,14 +1462,24 @@ function App() {
               <div style={{marginTop: '20px', textAlign: 'center'}}>
                 <img src={previewUrl} alt="Receipt preview" style={{maxWidth: '100%', maxHeight: '240px', borderRadius: '8px', border: '1px solid var(--border-color)'}} />
                 <button className="btn-primary" onClick={handleTriggerScan} disabled={scanning} style={{marginTop: '20px'}}>
-                  {scanning ? "🤖 AI reading invoice..." : "🔍 Run Gemini OCR Scan"}
+                  {scanning ? (
+                    <span style={{display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px'}}>
+                      <Sparkles size={16} className="animate-pulse" /> AI reading invoice...
+                    </span>
+                  ) : (
+                    <span style={{display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px'}}>
+                      <Search size={16} /> Run Gemini OCR Scan
+                    </span>
+                  )}
                 </button>
               </div>
             )}
           </div>
 
           <div className="glass-panel input-card">
-            <h3 style={{fontSize: '18px', fontWeight: '700', marginBottom: '20px'}}>🤖 OCR Scanned Verdict</h3>
+            <h3 style={{fontSize: '18px', fontWeight: '700', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px'}}>
+              <Sparkles size={20} className="gradient-text" /> OCR Scanned Verdict
+            </h3>
             
             {scanResult ? (
               <div style={{display: 'flex', flexDirection: 'column', gap: '20px'}}>
@@ -1511,7 +1541,7 @@ function App() {
         } else {
           // Fallback simulation
           await new Promise(r => setTimeout(r, 2000));
-          setReportContent(`# 📝 Monthly Wealth Diagnostic Report
+          setReportContent(`# Monthly Wealth Diagnostic Report
           
 ## 1. Executive Summary
 During this fiscal month, your total outflows stood under solid control. Net savings rates scaled upwards to **32%**, indicating strong cash flow optimization across active checking balances.
@@ -1567,14 +1597,24 @@ During this fiscal month, your total outflows stood under solid control. Net sav
 
     return (
       <div className="advanced-insights animate-fade">
-        <h1 className="page-title">Advanced Wealth Intelligence 🧠</h1>
+        <h1 className="page-title" style={{display: 'flex', alignItems: 'center', gap: '12px'}}>
+          Advanced Wealth Intelligence <Sparkles size={32} className="gradient-text" />
+        </h1>
         <p className="page-subtitle" style={{marginBottom: '32px'}}>Deep-dive data projections, recursive bills scanning, and comparative peer standards.</p>
 
         <div className="tabs-header">
-          <button className={`tab-btn ${subTab === 'report' ? 'active' : ''}`} onClick={() => setSubTab('report')}>📄 AI Monthly Report</button>
-          <button className={`tab-btn ${subTab === 'subs' ? 'active' : ''}`} onClick={() => setSubTab('subs')}>🔍 Subscription Scanner</button>
-          <button className={`tab-btn ${subTab === 'projector' ? 'active' : ''}`} onClick={() => setSubTab('projector')}>📈 Wealth Simulator</button>
-          <button className={`tab-btn ${subTab === 'bench' ? 'active' : ''}`} onClick={() => setSubTab('bench')}>⚖️ Peer Benchmarking</button>
+          <button className={`tab-btn ${subTab === 'report' ? 'active' : ''}`} onClick={() => setSubTab('report')} style={{display: 'inline-flex', alignItems: 'center', gap: '6px'}}>
+            <FileText size={14} /> AI Monthly Report
+          </button>
+          <button className={`tab-btn ${subTab === 'subs' ? 'active' : ''}`} onClick={() => setSubTab('subs')} style={{display: 'inline-flex', alignItems: 'center', gap: '6px'}}>
+            <Search size={14} /> Subscription Scanner
+          </button>
+          <button className={`tab-btn ${subTab === 'projector' ? 'active' : ''}`} onClick={() => setSubTab('projector')} style={{display: 'inline-flex', alignItems: 'center', gap: '6px'}}>
+            <TrendingUp size={14} /> Wealth Simulator
+          </button>
+          <button className={`tab-btn ${subTab === 'bench' ? 'active' : ''}`} onClick={() => setSubTab('bench')} style={{display: 'inline-flex', alignItems: 'center', gap: '6px'}}>
+            <Activity size={14} /> Peer Benchmarking
+          </button>
         </div>
 
         {/* Tab Content 1: AI Report */}
@@ -1584,16 +1624,18 @@ During this fiscal month, your total outflows stood under solid control. Net sav
             <p style={{fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '24px'}}>Ask Gemini to compile recent ledgers and deliver an end-to-end wealth management PDF brief.</p>
 
             <button className="btn-primary" onClick={handleGenerateReport} disabled={generatingReport} style={{width: 'auto', padding: '12px 32px'}}>
-              {generatingReport ? "🤖 Writing report..." : "✨ Compile AI Report with Gemini"}
+              {generatingReport ? "Writing report..." : "Compile AI Report with Gemini"}
             </button>
 
             {reportContent && (
               <div style={{marginTop: '32px', paddingTop: '32px', borderTop: '1px solid var(--border-color)'}}>
                 <div style={{display: 'flex', justifycontent: 'space-between', alignitems: 'center', marginbottom: '20px'}}>
-                  <span className="gradient-text" style={{fontWeight: '700', fontSize: '18px'}}>📝 AI Diagnostic Report</span>
+                  <span className="gradient-text" style={{fontWeight: '700', fontSize: '18px', display: 'inline-flex', alignItems: 'center', gap: '8px'}}>
+                    <FileText size={18} /> AI Diagnostic Report
+                  </span>
                   <button className="btn-secondary" onClick={() => {
                     showToast("Simulating report email send...");
-                    setTimeout(() => showToast("📧 Report PDF dispatched to registered email!"), 1200);
+                    setTimeout(() => showToast("Report PDF dispatched to registered email!"), 1200);
                   }} style={{width: 'auto'}}>Dispatch PDF via Email</button>
                 </div>
                 <div className="markdown-content" style={{background: 'rgba(0,0,0,0.1)', padding: '24px', borderRadius: '8px', border: '1px solid var(--border-color)', whiteSpace: 'pre-wrap'}}>
@@ -1681,8 +1723,8 @@ During this fiscal month, your total outflows stood under solid control. Net sav
               </ResponsiveContainer>
             </div>
 
-            <p style={{fontSize: '13px', color: 'var(--text-secondary)', textAlign: 'center'}}>
-              🔮 Final Projected asset corpus: <b className="acc-bal">₹{simData[simData.length - 1]?.balance.toLocaleString('en-IN')}</b> after {simYears} years.
+            <p style={{fontSize: '13px', color: 'var(--text-secondary)', textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px'}}>
+              <Sparkles size={14} className="gradient-text" /> Final Projected asset corpus: <b className="acc-bal">₹{simData[simData.length - 1]?.balance.toLocaleString('en-IN')}</b> after {simYears} years.
             </p>
           </div>
         )}
@@ -1784,12 +1826,16 @@ During this fiscal month, your total outflows stood under solid control. Net sav
 
     return (
       <div className="ai-categorizer animate-fade">
-        <h1 className="page-title">AI Smart Categorizer 🏷️</h1>
+        <h1 className="page-title" style={{display: 'flex', alignItems: 'center', gap: '12px'}}>
+          AI Smart Categorizer <Tags size={32} className="gradient-text" />
+        </h1>
         <p className="page-subtitle" style={{marginBottom: '32px'}}>Direct Naive-Bayes statistical training interface. Teach the local algorithm dynamically.</p>
 
         <div className="split-grid">
           <div className="glass-panel input-card">
-            <h3 style={{fontSize: '18px', fontWeight: '700', marginBottom: '20px'}}>🔍 Test Outflow Description</h3>
+            <h3 style={{fontSize: '18px', fontWeight: '700', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px'}}>
+              <Search size={20} className="gradient-text" /> Test Outflow Description
+            </h3>
             
             <form onSubmit={handleRunClassifier} style={{marginBottom: '28px'}}>
               <div className="form-group">
@@ -1797,7 +1843,7 @@ During this fiscal month, your total outflows stood under solid control. Net sav
                 <input type="text" className="form-input" placeholder="e.g. Purchased a new coffee machine from Croma" value={descInput} onChange={e => setDescInput(e.target.value)} />
               </div>
               <button type="submit" className="btn-primary" disabled={runningModelScan}>
-                {runningModelScan ? "🤖 Scanning narrative..." : "Run AI Classifier"}
+                {runningModelScan ? "Scanning narrative..." : "Run AI Classifier"}
               </button>
             </form>
 
@@ -1825,7 +1871,9 @@ During this fiscal month, your total outflows stood under solid control. Net sav
           </div>
 
           <div className="glass-panel input-card">
-            <h3 style={{fontSize: '18px', fontWeight: '700', marginBottom: '20px'}}>👨‍🏫 Teacher Training Deck</h3>
+            <h3 style={{fontSize: '18px', fontWeight: '700', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px'}}>
+              <Sliders size={20} className="gradient-text" /> Teacher Training Deck
+            </h3>
             
             {prediction ? (
               <div style={{display: 'flex', flexDirection: 'column', gap: '20px'}}>
@@ -1833,12 +1881,14 @@ During this fiscal month, your total outflows stood under solid control. Net sav
                   Help FinBot learn. Was <b>"{prediction.text}"</b> correctly mapped to <b>{prediction.category}</b>?
                 </p>
                 
-                <button className="btn-primary" onClick={handleTeachCorrect} style={{background: 'var(--gradient-success)'}}>
-                  ✅ Mapped Correctly
+                <button className="btn-primary" onClick={handleTeachCorrect} style={{background: 'var(--gradient-success)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px'}}>
+                  <Check size={16} /> Mapped Correctly
                 </button>
 
                 <div style={{padding: '16px', background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-color)', borderRadius: '8px'}}>
-                  <h4 style={{fontSize: '13px', fontWeight: '600', marginBottom: '12px'}}>❌ Wrong Category. Associate to:</h4>
+                  <h4 style={{fontSize: '13px', fontWeight: '600', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '6px'}}>
+                    <X size={14} style={{color: 'var(--accent-danger)'}} /> Wrong Category. Associate to:
+                  </h4>
                   <form onSubmit={handleTeachWrong} style={{display: 'flex', gap: '10px'}}>
                     <select className="select-input" value={fixCategory} onChange={e => setFixCategory(e.target.value)}>
                       {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
@@ -1864,7 +1914,7 @@ During this fiscal month, your total outflows stood under solid control. Net sav
   // 7. Financial Chatbot View
   const FinancialChatbotView = () => {
     const [messages, setMessages] = useState([
-      { role: 'assistant', content: "Hello! I am 'FinBot', your personal finance advisor. Ask me anything about your monthly balances, budgets, top expenditures, or general market strategies! 📈" }
+      { role: 'assistant', content: "Hello! I am 'FinBot', your personal finance advisor. Ask me anything about your monthly balances, budgets, top expenditures, or general market strategies!" }
     ]);
     const [chatInput, setChatInput] = useState('');
     const [typing, setTyping] = useState(false);
@@ -1896,7 +1946,7 @@ During this fiscal month, your total outflows stood under solid control. Net sav
       const sortedTop = Object.keys(topCat).map(k => `${k}: ₹${topCat[k]}`).join('\n');
 
       try {
-        const systemPrompt = `You are 'FinBot', a highly intelligent, exceptionally friendly financial advisor. Keep answers concise, and use emojis. Use these real live numbers for user Alex Mercer: Total Income is ₹${totalIncome.toLocaleString()}, Total Outflow is ₹${totalExpense.toLocaleString()}, Net Savings is ₹${savings.toLocaleString()}. Top expenses:\n${sortedTop}. If the user asks a general knowledge query, answer it professionally.`;
+        const systemPrompt = `You are 'FinBot', a highly intelligent, exceptionally friendly financial advisor. Keep answers concise, and do not use emojis in your response. Use these real live numbers for user Alex Mercer: Total Income is ₹${totalIncome.toLocaleString()}, Total Outflow is ₹${totalExpense.toLocaleString()}, Net Savings is ₹${savings.toLocaleString()}. Top expenses:\n${sortedTop}. If the user asks a general knowledge query, answer it professionally.`;
         
         if (geminiKey && geminiKey !== DEFAULT_GEMINI_KEY && !geminiKey.startsWith("AIzaSyDQgIgAno")) {
           const reply = await askGemini(text, systemPrompt);
@@ -1907,16 +1957,16 @@ During this fiscal month, your total outflows stood under solid control. Net sav
           let reply = "I'm listening! Ask me details about your budget limits or SIP allocations.";
           const query = text.toLowerCase();
           if (query.includes("food")) {
-            reply = `🍔 Your food logs total approximately ₹${(topCat['Food'] || 1200).toLocaleString('en-IN')}. Swiggy and KFC meal cards comprise the main volume.`;
+            reply = `Your food logs total approximately ₹${(topCat['Food'] || 1200).toLocaleString('en-IN')}. Swiggy and KFC meal cards comprise the main volume.`;
           } else if (query.includes("spend") || query.includes("overspending")) {
-            reply = `📈 Live dashboard diagnostics: Total outflows stand at ₹${totalExpense.toLocaleString('en-IN')} vs. your monthly limit of ₹${currentUserData.monthly_budget.toLocaleString('en-IN')}. You have ₹${(currentUserData.monthly_budget - totalExpense).toLocaleString('en-IN')} remaining before budget threshold breach!`;
+            reply = `Live dashboard diagnostics: Total outflows stand at ₹${totalExpense.toLocaleString('en-IN')} vs. your monthly limit of ₹${currentUserData.monthly_budget.toLocaleString('en-IN')}. You have ₹${(currentUserData.monthly_budget - totalExpense).toLocaleString('en-IN')} remaining before budget threshold breach!`;
           } else if (query.includes("invest") || query.includes("saving")) {
-            reply = `🔮 Based on net savings of ₹${savings.toLocaleString('en-IN')}, we recommend setting up a ₹5,000 monthly equity index SIP. Head to our Wealth Simulator to visualize compound trajectory curves!`;
+            reply = `Based on net savings of ₹${savings.toLocaleString('en-IN')}, we recommend setting up a ₹5,000 monthly equity index SIP. Head to our Wealth Simulator to visualize compound trajectory curves!`;
           }
           setMessages(prev => [...prev, { role: 'assistant', content: reply }]);
         }
       } catch (e) {
-        setMessages(prev => [...prev, { role: 'assistant', content: `🚨 Chat Connection Error: ${e.message}` }]);
+        setMessages(prev => [...prev, { role: 'assistant', content: `Chat Connection Error: ${e.message}` }]);
       } finally {
         setTyping(false);
       }
@@ -1924,21 +1974,23 @@ During this fiscal month, your total outflows stood under solid control. Net sav
 
     return (
       <div className="financial-chatbot animate-fade">
-        <h1 className="page-title">FinBot Interactive Assistant 💬</h1>
+        <h1 className="page-title" style={{display: 'flex', alignItems: 'center', gap: '12px'}}>
+          FinBot Interactive Assistant <MessageSquare size={32} className="gradient-text" />
+        </h1>
         <p className="page-subtitle" style={{marginBottom: '32px'}}>Direct multi-turn advisory chatbot aware of active transactional parameters.</p>
 
         <div className="chips-container">
-          <button className="chip-btn" onClick={() => handleSendMessage("How much did I spend on Food?")}>🍔 Food expenses?</button>
-          <button className="chip-btn" onClick={() => handleSendMessage("Am I overspending based on budget?")}>📈 Am I overspending?</button>
-          <button className="chip-btn" onClick={() => handleSendMessage("Give me investment advice based on savings")}>🔮 Investment advice?</button>
+          <button className="chip-btn" onClick={() => handleSendMessage("How much did I spend on Food?")}>Food expenses?</button>
+          <button className="chip-btn" onClick={() => handleSendMessage("Am I overspending based on budget?")}>Am I overspending?</button>
+          <button className="chip-btn" onClick={() => handleSendMessage("Give me investment advice based on savings")}>Investment advice?</button>
         </div>
 
         <div className="glass-panel chat-container">
           <div className="chat-messages" ref={scrollRef}>
             {messages.map((msg, i) => (
               <div key={i} className={`chat-message ${msg.role}`}>
-                <div className="chat-avatar">
-                  {msg.role === 'user' ? '👤' : '🤖'}
+                <div className="chat-avatar" style={{display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+                  {msg.role === 'user' ? <User size={16} /> : <MessageSquare size={16} />}
                 </div>
                 <div className="chat-bubble">
                   {msg.content}
@@ -1947,7 +1999,7 @@ During this fiscal month, your total outflows stood under solid control. Net sav
             ))}
             {typing && (
               <div className="chat-message assistant">
-                <div className="chat-avatar">🤖</div>
+                <div className="chat-avatar" style={{display: 'flex', alignItems: 'center', justifyContent: 'center'}}><MessageSquare size={16} /></div>
                 <div className="chat-bubble" style={{opacity: 0.6}}>FinBot is analyzing statistics...</div>
               </div>
             )}
@@ -1991,7 +2043,7 @@ During this fiscal month, your total outflows stood under solid control. Net sav
           setAiAnalysis(result);
         } else {
           await new Promise(r => setTimeout(r, 1500));
-          setAiAnalysis(`### 🕵️‍♀️ AI Investigation Report
+          setAiAnalysis(`### AI Investigation Report
           
 * **Apple Store purchase (₹12,000)**: Flagged as a significant statistical outlier. Z-score is high. If authorized, this is a normal one-time capital investment.
 * **Flight Ticket booking (₹9,500)**: Seasonal travel anomaly. Recommend setting up a segregated travel wallet to prevent primary checking drain.`);
@@ -2005,7 +2057,9 @@ During this fiscal month, your total outflows stood under solid control. Net sav
 
     return (
       <div className="anomaly-detection animate-fade">
-        <h1 className="page-title">Machine Learning Anomaly Detection 🕵️‍♀️</h1>
+        <h1 className="page-title" style={{display: 'flex', alignItems: 'center', gap: '12px'}}>
+          Machine Learning Anomaly Detection <Activity size={32} className="gradient-text" />
+        </h1>
         <p className="page-subtitle" style={{marginBottom: '32px'}}>Statistical outlier and standard deviation Z-Score diagnostic logs.</p>
 
         {anomalies.length > 0 ? (
@@ -2073,7 +2127,9 @@ During this fiscal month, your total outflows stood under solid control. Net sav
               </div>
 
               <div className="glass-panel widget-card" style={{display: 'flex', flexDirection: 'column', justifyContent: 'center'}}>
-                <h3 style={{fontSize: '16px', fontWeight: '700', marginBottom: '16px'}}>🤖 AI Forensic Diagnostic</h3>
+                <h3 style={{fontSize: '16px', fontWeight: '700', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px'}}>
+                  <Sparkles size={18} className="gradient-text" /> AI Forensic Diagnostic
+                </h3>
                 <button className="btn-primary" onClick={handleRunAiAnalysis} disabled={loadingAi}>
                   {loadingAi ? "Analyzing Outliers..." : "Deploy AI Fraud Investigator"}
                 </button>
@@ -2137,7 +2193,7 @@ During this fiscal month, your total outflows stood under solid control. Net sav
           setAiOpinion(text);
         } else {
           await new Promise(r => setTimeout(r, 1200));
-          setAiOpinion(`💡 **Advisory Opinion:** As a '${priority}', purchase planning is critical. With a ₹${shortfall.toLocaleString()} shortfall, we recommend increasing monthly savings to **₹${Math.round(requiredSIP).toLocaleString()}** or deferring target dates by 3 extra months.`);
+          setAiOpinion(`**Advisory Opinion:** As a '${priority}', purchase planning is critical. With a ₹${shortfall.toLocaleString()} shortfall, we recommend increasing monthly savings to **₹${Math.round(requiredSIP).toLocaleString()}** or deferring target dates by 3 extra months.`);
         }
       } catch (e) {
         showToast("Gemini opinion failed", "error");
@@ -2148,7 +2204,9 @@ During this fiscal month, your total outflows stood under solid control. Net sav
 
     return (
       <div className="can-i-afford animate-fade">
-        <h1 className="page-title">Purchase Trajectory Simulator 🔮</h1>
+        <h1 className="page-title" style={{display: 'flex', alignItems: 'center', gap: '12px'}}>
+          Purchase Trajectory Simulator <TrendingUp size={32} className="gradient-text" />
+        </h1>
         <p className="page-subtitle" style={{marginBottom: '32px'}}>Simulate compound targets against historic savings to author safe big ticket logs.</p>
 
         <div className="glass-panel input-card" style={{marginBottom: '28px'}}>
@@ -2211,14 +2269,18 @@ During this fiscal month, your total outflows stood under solid control. Net sav
 
             {isAffordable ? (
               <div style={{color: 'var(--accent-success)', marginBottom: '16px'}}>
-                <h4 style={{fontSize: '18px', fontWeight: '700'}}>✅ Goal Achievable!</h4>
+                <h4 style={{fontSize: '18px', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '8px'}}>
+                  <Check size={20} /> Goal Achievable!
+                </h4>
                 <p style={{fontSize: '13px', color: 'var(--text-secondary)', marginTop: '6px'}}>
                   In {targetMonths} months, you will hold a projected <b className="trajectory-val">₹{totalProjected.toLocaleString('en-IN')}</b>, leaving a healthy surplus of <b className="trajectory-val">₹{(totalProjected - goalCost).toLocaleString('en-IN')}</b>.
                 </p>
               </div>
             ) : (
               <div style={{color: 'var(--accent-danger)', marginBottom: '16px'}}>
-                <h4 style={{fontSize: '18px', fontWeight: '700'}}>❌ Shortfall Risk!</h4>
+                <h4 style={{fontSize: '18px', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '8px'}}>
+                  <X size={20} /> Shortfall Risk!
+                </h4>
                 <p style={{fontSize: '13px', color: 'var(--text-secondary)', marginTop: '6px'}}>
                   You will encounter a deficit of <b className="trajectory-val" style={{color: 'var(--accent-danger)'}}>₹{shortfall.toLocaleString('en-IN')}</b>. Target savings SIP speed must escalate to <b className="trajectory-val">₹{Math.round(requiredSIP).toLocaleString('en-IN')}/mo</b> to reach goal timeline constraints.
                 </p>
@@ -2266,12 +2328,16 @@ During this fiscal month, your total outflows stood under solid control. Net sav
 
     return (
       <div className="profile-view animate-fade">
-        <h1 className="page-title">Manage Account Profile ⚙️</h1>
+        <h1 className="page-title" style={{display: 'flex', alignItems: 'center', gap: '12px'}}>
+          Manage Account Profile <Sliders size={32} className="gradient-text" />
+        </h1>
         <p className="page-subtitle" style={{marginBottom: '32px'}}>Configure system credentials and custom AI authorization tokens.</p>
 
         <div className="split-grid">
           <div className="glass-panel input-card">
-            <h3 style={{fontSize: '18px', fontWeight: '700', marginBottom: '20px'}}>👤 Profile Configuration</h3>
+            <h3 style={{fontSize: '18px', fontWeight: '700', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px'}}>
+              <User size={20} className="gradient-text" /> Profile Configuration
+            </h3>
             
             <form onSubmit={handleSaveProfile}>
               <div className="form-group">
@@ -2306,7 +2372,9 @@ During this fiscal month, your total outflows stood under solid control. Net sav
           </div>
 
           <div className="glass-panel input-card">
-            <h3 style={{fontSize: '18px', fontWeight: '700', marginBottom: '16px'}}>🔑 Google Gemini API Authorization</h3>
+            <h3 style={{fontSize: '18px', fontWeight: '700', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px'}}>
+              <Key size={20} className="gradient-text" /> Google Gemini API Authorization
+            </h3>
             <p style={{fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '20px'}}>Deploy custom API studio keys to authorization blocks to run unlimited receipt scans, chatbots, and advanced monthly digests.</p>
 
             <div className="form-group">
@@ -2315,7 +2383,9 @@ During this fiscal month, your total outflows stood under solid control. Net sav
                 setGeminiKey(e.target.value);
                 localStorage.setItem('gemini_key', e.target.value);
               }} />
-              <p style={{fontSize: '11px', color: 'var(--text-muted)', marginTop: '6px'}}>🔑 Active system default is currently set.</p>
+              <p style={{fontSize: '11px', color: 'var(--text-muted)', marginTop: '6px', display: 'flex', alignItems: 'center', gap: '4px'}}>
+                <Key size={10} /> Active system default is currently set.
+              </p>
             </div>
             
             <div style={{marginTop: '32px', paddingTop: '24px', borderTop: '1px solid var(--border-color)'}}>
@@ -2342,24 +2412,6 @@ During this fiscal month, your total outflows stood under solid control. Net sav
             <p className="hero-subtitle">Automate ledger classifying, scan invoice receipts, discover outlier anomalies, and forecast compound curves with Google Gemini AI.</p>
           </div>
 
-          <div className="features-grid">
-            <div className="glass-panel feature-card">
-              <span className="feature-icon">📸</span>
-              <h3>AI Receipt OCR</h3>
-              <p>Upload bill snaps and let Gemini visions pull item values and localized categorizations.</p>
-            </div>
-            <div className="glass-panel feature-card">
-              <span className="feature-icon">🕵️‍♀️</span>
-              <h3>Z-Score Outliers</h3>
-              <p>Prune high risk expenses automatically using local deviation calculations.</p>
-            </div>
-            <div className="glass-panel feature-card">
-              <span className="feature-icon">💬</span>
-              <h3>FinBot Chatbot</h3>
-              <p>Context-aware advisor providing instant, direct financial answers inside safe parameters.</p>
-            </div>
-          </div>
-
           <div className="glass-panel auth-card">
             <div className="auth-tabs">
               <button className={`auth-tab ${loginMode === 'login' ? 'active' : ''}`} onClick={() => setLoginMode('login')}>Log In</button>
@@ -2374,7 +2426,23 @@ During this fiscal month, your total outflows stood under solid control. Net sav
                 </div>
                 <div className="form-group">
                   <label className="form-label">Password</label>
-                  <input type="password" className="form-input" placeholder="e.g. 1234" value={loginPass} onChange={e => setLoginPass(e.target.value)} />
+                  <div className="password-input-wrapper">
+                    <input 
+                      type={showLoginPass ? "text" : "password"} 
+                      className="form-input" 
+                      placeholder="e.g. 1234" 
+                      value={loginPass} 
+                      onChange={e => setLoginPass(e.target.value)} 
+                    />
+                    <button 
+                      type="button" 
+                      className="password-toggle-btn" 
+                      onClick={() => setShowLoginPass(!showLoginPass)}
+                      tabIndex="-1"
+                    >
+                      {showLoginPass ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
+                  </div>
                 </div>
                 <button type="submit" className="btn-primary" style={{marginTop: '8px'}}>Enter Dashboard</button>
               </form>
@@ -2386,11 +2454,45 @@ During this fiscal month, your total outflows stood under solid control. Net sav
                 </div>
                 <div className="form-group">
                   <label className="form-label">Choose Password</label>
-                  <input type="password" className="form-input" placeholder="••••••••" value={signupPass} onChange={e => setSignupPass(e.target.value)} />
+                  <div className="password-input-wrapper">
+                    <input 
+                      type={showSignupPass ? "text" : "password"} 
+                      className="form-input" 
+                      placeholder="••••••••" 
+                      value={signupPass} 
+                      onChange={e => setSignupPass(e.target.value)} 
+                    />
+                    <button 
+                      type="button" 
+                      className="password-toggle-btn" 
+                      onClick={() => setShowSignupPass(!showSignupPass)}
+                      tabIndex="-1"
+                    >
+                      {showSignupPass ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
+                  </div>
                 </div>
                 <button type="submit" className="btn-primary" style={{marginTop: '8px'}}>Create Account</button>
               </form>
             )}
+          </div>
+
+          <div className="features-grid">
+            <div className="glass-panel feature-card" style={{display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
+              <img src="/images/feature_ocr.png" alt="AI Receipt OCR" style={{width: '80px', height: '80px', objectFit: 'cover', borderRadius: '12px', marginBottom: '16px', filter: 'drop-shadow(0 4px 12px rgba(0,0,0,0.5))'}} />
+              <h3>AI Receipt OCR</h3>
+              <p>Upload bill snaps and let Gemini visions pull item values and localized categorizations.</p>
+            </div>
+            <div className="glass-panel feature-card" style={{display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
+              <img src="/images/feature_anomaly.png" alt="Z-Score Outliers" style={{width: '80px', height: '80px', objectFit: 'cover', borderRadius: '12px', marginBottom: '16px', filter: 'drop-shadow(0 4px 12px rgba(0,0,0,0.5))'}} />
+              <h3>Z-Score Outliers</h3>
+              <p>Prune high risk expenses automatically using local deviation calculations.</p>
+            </div>
+            <div className="glass-panel feature-card" style={{display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
+              <img src="/images/feature_chat.png" alt="FinBot Chatbot" style={{width: '80px', height: '80px', objectFit: 'cover', borderRadius: '12px', marginBottom: '16px', filter: 'drop-shadow(0 4px 12px rgba(0,0,0,0.5))'}} />
+              <h3>FinBot Chatbot</h3>
+              <p>Context-aware advisor providing instant, direct financial answers inside safe parameters.</p>
+            </div>
           </div>
         </div>
         {toast && (
@@ -2411,7 +2513,7 @@ During this fiscal month, your total outflows stood under solid control. Net sav
       {/* Sidebar Navigation */}
       <aside className="sidebar">
         <div className="sidebar-logo">
-          <span className="logo-icon">💰</span>
+          <img src="/images/logo.png" alt="AI FinInsight Logo" className="logo-image" style={{width: '28px', height: '28px', objectFit: 'contain', filter: 'drop-shadow(0 0 10px hsla(217, 91%, 60%, 0.4))'}} />
           <span className="gradient-text" style={{fontWeight: '800'}}>AI FinInsight</span>
         </div>
 
@@ -2420,7 +2522,9 @@ During this fiscal month, your total outflows stood under solid control. Net sav
           <img src={avatarUrl} alt="Avatar" className="profile-avatar" />
           <div className="profile-info">
             <span className="profile-name">{currentUserData.name || currentUser}</span>
-            <span className="profile-plan">Pro Advisor 🌟</span>
+            <span className="profile-plan" style={{display: 'inline-flex', alignItems: 'center', gap: '3px'}}>
+              Pro Advisor <Sparkles size={10} style={{color: 'gold'}} />
+            </span>
           </div>
         </div>
 
@@ -2437,7 +2541,7 @@ During this fiscal month, your total outflows stood under solid control. Net sav
 
         {/* Dynamic Navigation Options */}
         <nav className="navigation-menu">
-          <p className="section-label" style={{marginTop: '12px'}}>Menu Navigation</p>
+          <p className="section-label" style={{marginTop: '12px'}}>Core Features</p>
           <button className={`nav-item ${menuSelection === 'Dashboard' ? 'active' : ''}`} onClick={() => setMenuSelection('Dashboard')}>
             <LayoutDashboard size={16} /> Dashboard
           </button>
@@ -2447,6 +2551,8 @@ During this fiscal month, your total outflows stood under solid control. Net sav
           <button className={`nav-item ${menuSelection === 'Budget' ? 'active' : ''}`} onClick={() => setMenuSelection('Budget')}>
             <Sliders size={16} /> Budget &amp; Goals
           </button>
+
+          <p className="section-label" style={{marginTop: '20px'}}>AI Tools</p>
           <button className={`nav-item ${menuSelection === 'Scanner' ? 'active' : ''}`} onClick={() => setMenuSelection('Scanner')}>
             <ScanLine size={16} /> Receipt OCR
           </button>

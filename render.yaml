@@ -1,0 +1,20 @@
+services:
+  # Python Streamlit Backend with Health Proxy
+  - type: web
+    name: ai-fininsight-backend
+    env: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: python run_app.py
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.10.0
+
+  # React Frontend (Static Site)
+  - type: static
+    name: ai-fininsight-frontend
+    env: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    publishPath: dist

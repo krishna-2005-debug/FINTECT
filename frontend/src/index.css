@@ -4,62 +4,54 @@
   --font-heading: 'Outfit', 'Inter', system-ui, sans-serif;
   --font-sans: 'Inter', system-ui, sans-serif;
 
-  /* Premium HSL Slate/Obsidian Palette (Default Dark) */
-  --bg-main: hsl(222, 47%, 6%);
-  --bg-card: hsla(222, 35%, 10%, 0.7);
-  --bg-sidebar: hsla(222, 47%, 4%, 0.95);
-  --border-color: hsla(217, 30%, 20%, 0.5);
-  --border-hover: hsla(217, 30%, 40%, 0.7);
+  /* Permanent Light Theme Configuration */
+  --bg-main: #F8FAFC;        /* Soft White */
+  --bg-card: #FFFFFF;        /* White */
+  --bg-sidebar: #FFFFFF;     /* White (Sidebar matches card layout for clean white theme) */
+  --bg-input: #FFFFFF;       /* Clean White Input */
+  --border-color: #E2E8F0;   /* Slate Border */
+  --border-hover: #CBD5E1;   
   
-  --text-primary: hsl(210, 40%, 98%);
-  --text-secondary: hsl(215, 20%, 75%);
-  --text-muted: hsl(215, 16%, 47%);
+  --text-primary: #1E293B;   /* Slate Black */
+  --text-secondary: #64748B; /* Slate Gray */
+  --text-muted: #94A3B8;
 
-  /* Neon Financial Accent Colors */
-  --accent-primary: hsl(217, 91%, 60%);    /* Tech Blue */
-  --accent-secondary: hsl(263, 90%, 65%);  /* Purple Neon */
-  --accent-success: hsl(150, 84%, 43%);    /* Rich Emerald */
-  --accent-warning: hsl(38, 92%, 50%);     /* Amber Gold */
-  --accent-danger: hsl(346, 84%, 55%);     /* Rose Crimson */
+  /* Accent mapping from user specification */
+  --accent-primary: #3B82F6;      /* Electric Blue */
+  --accent-secondary: #10B981;    /* Emerald Green */
+  --accent-success: #10B981;      /* Emerald Green */
+  --accent-warning: #F59E0B;      /* Amber */
+  --accent-danger: #EF4444;       /* Soft Red */
+
+  /* Semantic backgrounds & borders (Light Mode) */
+  --accent-success-bg: rgba(16, 185, 129, 0.08);
+  --accent-success-border: rgba(16, 185, 129, 0.18);
+  --accent-primary-bg: rgba(59, 130, 246, 0.08);
+  --accent-primary-border: rgba(59, 130, 246, 0.18);
+  --accent-danger-bg: rgba(239, 68, 68, 0.08);
+  --accent-danger-border: rgba(239, 68, 68, 0.18);
+  --accent-warning-bg: rgba(245, 158, 11, 0.08);
+  --accent-warning-border: rgba(245, 158, 11, 0.18);
+  --accent-secondary-bg: rgba(16, 185, 129, 0.08);
+  --accent-secondary-border: rgba(16, 185, 129, 0.18);
 
   /* Curated Multi-Angle Gradients */
-  --gradient-neon: linear-gradient(135deg, hsl(217, 91%, 60%) 0%, hsl(263, 90%, 65%) 50%, hsl(316, 87%, 62%) 100%);
-  --gradient-success: linear-gradient(135deg, hsl(142, 70%, 35%) 0%, hsl(150, 84%, 43%) 100%);
-  --gradient-danger: linear-gradient(135deg, hsl(340, 75%, 45%) 0%, hsl(346, 84%, 55%) 100%);
-  --gradient-warning: linear-gradient(135deg, hsl(30, 80%, 40%) 0%, hsl(38, 92%, 50%) 100%);
+  --gradient-neon: linear-gradient(135deg, #3B82F6 0%, #10B981 100%);
+  --gradient-success: linear-gradient(135deg, #059669 0%, #10B981 100%);
+  --gradient-danger: linear-gradient(135deg, #DC2626 0%, #EF4444 100%);
+  --gradient-warning: linear-gradient(135deg, #D97706 0%, #F59E0B 100%);
   
   /* Soft High-End Drop Shadows */
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 8px 30px rgba(0, 0, 0, 0.5);
-  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.7);
-  --shadow-neon: 0 0 25px hsla(217, 91%, 60%, 0.25);
+  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.05);
+  --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.08);
+  --shadow-neon: 0 0 20px rgba(59, 130, 246, 0.1);
 
-  --glass-blur: blur(20px);
+  --glass-blur: 24px;
   --transition-smooth: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
   --radius-sm: 8px;
   --radius-md: 16px;
   --radius-lg: 28px;
-}
-
-/* Light Mode Override */
-.light-theme {
-  --bg-main: hsl(210, 40%, 96%);
-  --bg-card: hsla(210, 40%, 100%, 0.85);
-  --bg-sidebar: hsla(210, 30%, 93%, 0.98);
-  --border-color: hsla(210, 20%, 80%, 0.4);
-  --border-hover: hsla(210, 20%, 60%, 0.6);
-  
-  --text-primary: hsl(222, 47%, 12%);
-  --text-secondary: hsl(215, 25%, 35%);
-  --text-muted: hsl(215, 16%, 55%);
-
-  --accent-primary: hsl(221, 83%, 53%);
-  --accent-secondary: hsl(258, 66%, 51%);
-  
-  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
-  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.06);
-  --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.09);
-  --shadow-neon: 0 0 20px hsla(221, 83%, 53%, 0.15);
 }
 
 * {
@@ -106,10 +98,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .gradient-text {
-  background: var(--gradient-neon);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--accent-primary);
 }
 
 /* Tabular Financial Numbers */
@@ -259,7 +248,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .select-input {
   width: 100%;
-  background: rgba(0, 0, 0, 0.3);
+  background: var(--bg-input);
   border: 1px solid var(--border-color);
   color: var(--text-primary);
   padding: 10px 14px;
@@ -394,10 +383,23 @@ h1, h2, h3, h4, h5, h6 {
 
 .features-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(3, 1fr);
   gap: 28px;
   width: 100%;
   margin-bottom: 64px;
+}
+
+@media (max-width: 900px) {
+  .features-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .features-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
 }
 
 .feature-card {
@@ -433,9 +435,9 @@ h1, h2, h3, h4, h5, h6 {
 
 .auth-tabs {
   display: flex;
-  gap: 8px;
-  background: rgba(0, 0, 0, 0.2);
-  padding: 4px;
+  gap: 4px;
+  background: var(--bg-main);
+  padding: 6px;
   border-radius: var(--radius-sm);
   margin-bottom: 28px;
   border: 1px solid var(--border-color);
@@ -450,14 +452,19 @@ h1, h2, h3, h4, h5, h6 {
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  border-radius: 4px;
+  border-radius: 6px;
   transition: var(--transition-smooth);
+}
+
+.auth-tab:hover {
+  color: var(--text-primary);
+  background: rgba(148, 163, 184, 0.05);
 }
 
 .auth-tab.active {
   background: var(--accent-primary);
   color: #fff;
-  box-shadow: 0 2px 10px rgba(59, 130, 246, 0.3);
+  box-shadow: var(--shadow-sm);
 }
 
 .form-group {
@@ -466,6 +473,36 @@ h1, h2, h3, h4, h5, h6 {
   gap: 8px;
   margin-bottom: 20px;
   text-align: left;
+}
+
+.password-input-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.password-input-wrapper .form-input {
+  width: 100%;
+  padding-right: 48px;
+}
+
+.password-toggle-btn {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition-smooth);
+}
+
+.password-toggle-btn:hover {
+  color: var(--text-primary);
 }
 
 .form-label {
@@ -477,7 +514,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .form-input {
-  background: rgba(0, 0, 0, 0.3);
+  background: var(--bg-input);
   border: 1px solid var(--border-color);
   color: var(--text-primary);
   padding: 12px 16px;
@@ -740,7 +777,7 @@ h1, h2, h3, h4, h5, h6 {
 .search-input-wrapper {
   display: flex;
   align-items: center;
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--bg-input);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
   padding: 8px 14px;
@@ -811,15 +848,15 @@ h1, h2, h3, h4, h5, h6 {
   border: 1px solid transparent;
 }
 
-.cat-food { background: rgba(20, 184, 166, 0.12); color: #2dd4bf; border-color: rgba(20, 184, 166, 0.2); }
-.cat-travel { background: rgba(99, 102, 241, 0.12); color: #818cf8; border-color: rgba(99, 102, 241, 0.2); }
-.cat-bills { background: rgba(244, 63, 94, 0.12); color: #fb7185; border-color: rgba(244, 63, 94, 0.2); }
-.cat-shopping { background: rgba(249, 115, 22, 0.12); color: #ffedd5; border-color: rgba(249, 115, 22, 0.2); }
-.cat-income { background: rgba(16, 185, 129, 0.12); color: #34d399; border-color: rgba(16, 185, 129, 0.2); }
-.cat-investment { background: rgba(139, 92, 246, 0.12); color: #c084fc; border-color: rgba(139, 92, 246, 0.2); }
-.cat-health { background: rgba(236, 72, 153, 0.12); color: #f472b6; border-color: rgba(236, 72, 153, 0.2); }
-.cat-entertainment { background: rgba(219, 39, 119, 0.12); color: #f472b6; border-color: rgba(219, 39, 119, 0.2); }
-.cat-education { background: rgba(100, 116, 139, 0.12); color: #94a3b8; border-color: rgba(100, 116, 139, 0.2); }
+.cat-food { background: var(--accent-success-bg); color: var(--accent-success); border-color: var(--accent-success-border); }
+.cat-travel { background: var(--accent-primary-bg); color: var(--accent-primary); border-color: var(--accent-primary-border); }
+.cat-bills { background: var(--accent-danger-bg); color: var(--accent-danger); border-color: var(--accent-danger-border); }
+.cat-shopping { background: var(--accent-warning-bg); color: var(--accent-warning); border-color: var(--accent-warning-border); }
+.cat-income { background: var(--accent-success-bg); color: var(--accent-success); border-color: var(--accent-success-border); }
+.cat-investment { background: var(--accent-secondary-bg); color: var(--accent-secondary); border-color: var(--accent-secondary-border); }
+.cat-health { background: var(--accent-danger-bg); color: var(--accent-danger); border-color: var(--accent-danger-border); }
+.cat-entertainment { background: var(--accent-secondary-bg); color: var(--accent-secondary); border-color: var(--accent-secondary-border); }
+.cat-education { background: rgba(100, 116, 139, 0.12); color: var(--text-muted); border-color: rgba(100, 116, 139, 0.2); }
 
 .badge {
   padding: 4px 8px;
@@ -831,15 +868,15 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .badge-credit {
-  background: rgba(16, 185, 129, 0.08);
-  color: #34d399;
-  border: 1px solid rgba(16, 185, 129, 0.2);
+  background: var(--accent-success-bg);
+  color: var(--accent-success);
+  border: 1px solid var(--accent-success-border);
 }
 
 .badge-debit {
-  background: rgba(239, 68, 68, 0.08);
-  color: #fca5a5;
-  border: 1px solid rgba(239, 68, 68, 0.2);
+  background: var(--accent-danger-bg);
+  color: var(--accent-danger);
+  border: 1px solid var(--accent-danger-border);
 }
 
 /* Pagination panel */
@@ -880,7 +917,7 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Inline Edit Controls */
 .edit-input, .edit-select {
-  background: rgba(0, 0, 0, 0.4);
+  background: var(--bg-input);
   border: 1px solid var(--accent-primary);
   color: var(--text-primary);
   padding: 6px 10px;
@@ -996,7 +1033,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .chat-input {
   flex-grow: 1;
-  background: rgba(0, 0, 0, 0.35);
+  background: var(--bg-input);
   border: 1px solid var(--border-color);
   color: var(--text-primary);
   padding: 12px 18px;
